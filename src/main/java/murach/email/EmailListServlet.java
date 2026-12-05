@@ -14,9 +14,15 @@ import java.io.IOException;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 @WebServlet("/emailList")
 public class EmailListServlet extends HttpServlet {
+
+    @Override
+    public void init() throws ServletException {
+        getServletContext().setAttribute("users", new ArrayList<User>());
+    }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -25,6 +31,7 @@ public class EmailListServlet extends HttpServlet {
         GregorianCalendar currentDate = new GregorianCalendar();
         int currentYear = currentDate.get(Calendar.YEAR);
         request.setAttribute("currentYear", currentYear);
+        request.setAttribute("currentDate", currentDate.getTime());
 
         request.setCharacterEncoding("UTF-8");
         String url = "/index.jsp";
@@ -60,7 +67,12 @@ public class EmailListServlet extends HttpServlet {
                 SurveyDTO surveyDTO = new SurveyDTO(user, survey);
                 UserDB.insert(surveyDTO);
 
+                @SuppressWarnings("unchecked")
+                ArrayList<User> users = (ArrayList<User>) getServletContext().getAttribute("users");
+                users.add(user);
+
                 request.setAttribute("surveyDTO", surveyDTO);
+                request.setAttribute("user", user);
                 url = "/thanks.jsp";
             }
         }
