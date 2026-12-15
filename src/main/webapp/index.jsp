@@ -1,78 +1,38 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ include file="/includes/header.html" %>
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Join our email list</title>
+    <link rel="stylesheet" href="<c:url value='/email.css' />">
+</head>
+<body>
 <main>
-
-    <img src="images/murach_logo.jpg" alt="Murach Logo" class="logo">
-
-    <h1>Survey</h1>
-    <p>If you have a moment, we'd appreciate it if you would fill out this survey.</p>
-    <c:if test="${message != null}">
-        <p>${message}</p>
+    <h1>Join our email list</h1>
+    <p>To join our email list, enter your name and email address below.</p>
+    <c:if test="${not empty message}">
+        <p class="message" role="alert"><c:out value="${message}" /></p>
     </c:if>
 
-    <form action="emailList" method="post">
-        <input type="hidden" name="action" value="add">
+    <form class="join-form" action="<c:url value='/join-email' />" method="post">
+        <label for="email">Email:</label>
+        <input type="email" name="email" id="email" autocomplete="email" maxlength="254"
+               value="<c:out value='${subscription.email}' />" required>
 
-        <section>
-            <h2>Your information:</h2>
+        <label for="firstName">First Name:</label>
+        <input type="text" name="firstName" id="firstName" autocomplete="given-name" maxlength="100"
+               value="<c:out value='${subscription.firstName}' />" required>
 
-            <label class="entry" for="firstName">First Name</label>
-            <input type="text" id="firstName" name="firstName" value="${param.firstName}"><br>
+        <label for="lastName">Last Name:</label>
+        <input type="text" name="lastName" id="lastName" autocomplete="family-name" maxlength="100"
+               value="<c:out value='${subscription.lastName}' />" required>
 
-            <label class="entry" for="lastName">Last Name</label>
-            <input type="text" id="lastName" name="lastName" value="${param.lastName}"><br>
-
-            <label class="entry" for="email">Email</label>
-            <input type="email" id="email" name="email" value="${param.email}"><br>
-
-            <label class="entry" for="dateOfBirth">Date of Birth</label>
-            <input type="date" id="dateOfBirth" name="dateOfBirth" value="${param.dateOfBirth}"><br>
-        </section>
-
-        <section>
-            <h2>How did you hear about us?</h2>
-            <div class="radio-group">
-                <input type="radio" name="hearAbout" id="search" value="Search engine" checked>
-                <label for="search" class="inline">Search engine</label>
-
-                <input type="radio" name="hearAbout" id="mouth" value="Word of mouth">
-                <label for="mouth" class="inline">Word of mouth</label>
-
-                <input type="radio" name="hearAbout" id="social" value="Social Media">
-                <label for="social" class="inline">Social Media</label>
-
-                <input type="radio" name="hearAbout" id="other" value="Other">
-                <label for="other" class="inline">Other</label>
-            </div>
-        </section>
-
-        <section>
-            <h2>Would you like to receive announcements<br>about new CDs and special offers?</h2>
-
-            <div class="checkbox-group">
-                <input type="checkbox" name="wantsAnnouncements" id="announce" value="YES">
-                <label for="announce" class="inline">YES, I'd like that.</label>
-            </div>
-
-            <div class="checkbox-group">
-                <input type="checkbox" name="wantsCdReleases" id="cd-releases" value="YES">
-                <label for="cd-releases" class="inline">YES, please send me email about new CD releases.</label>
-            </div>
-
-            <div>
-                <label class="inline" for="contactVia">Please contact me by:</label>
-                <select id="contactVia" name="contactVia">
-                    <option value="Email or postal mail">Email or postal mail</option>
-                    <option value="Email only">Email only</option>
-                    <option value="Postal mail only">Postal mail only</option>
-                </select>
-            </div>
-        </section>
-
-        <input type="submit" value="Submit">
+        <button type="submit">Join Now</button>
     </form>
 
+    <p class="gateway-link"><a href="<c:url value='/database-gateway' />">Database Gateway</a></p>
 </main>
-<%@ include file="/includes/footer.jsp" %>
+</body>
+</html>

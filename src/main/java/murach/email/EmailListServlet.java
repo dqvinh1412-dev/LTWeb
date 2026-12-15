@@ -8,7 +8,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import murach.business.User;
 import murach.business.Survey;
 import murach.business.SurveyDTO;
-import murach.data.UserDB;
 
 import java.io.IOException;
 import java.util.Calendar;
@@ -34,7 +33,7 @@ public class EmailListServlet extends HttpServlet {
         request.setAttribute("currentDate", currentDate.getTime());
 
         request.setCharacterEncoding("UTF-8");
-        String url = "/index.jsp";
+        String url = "/survey-form.jsp";
         String action = request.getParameter("action");
 
         if (action == null) {
@@ -42,7 +41,7 @@ public class EmailListServlet extends HttpServlet {
         }
 
         if (action.equals("join")) {
-            url = "/index.jsp";
+            url = "/survey-form.jsp";
         } else if (action.equals("add")) {
             String firstName = request.getParameter("firstName");
             String lastName = request.getParameter("lastName");
@@ -54,7 +53,7 @@ public class EmailListServlet extends HttpServlet {
                     || email == null || email.trim().isEmpty()
                     || dateOfBirth == null || dateOfBirth.trim().isEmpty()) {
                 request.setAttribute("message", "Please fill out all fields.");
-                url = "/index.jsp";
+                url = "/survey-form.jsp";
             } else {
                 String hearAbout = request.getParameter("hearAbout");
                 boolean wantsAnnouncements = "YES".equals(request.getParameter("wantsAnnouncements"));
@@ -65,7 +64,6 @@ public class EmailListServlet extends HttpServlet {
                 Survey survey = new Survey(hearAbout, wantsAnnouncements,
                         wantsCdReleases, contactVia);
                 SurveyDTO surveyDTO = new SurveyDTO(user, survey);
-                UserDB.insert(surveyDTO);
 
                 @SuppressWarnings("unchecked")
                 ArrayList<User> users = (ArrayList<User>) getServletContext().getAttribute("users");
