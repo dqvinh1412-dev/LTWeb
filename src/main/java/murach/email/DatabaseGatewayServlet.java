@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import murach.business.User;
+import murach.data.SubscriberQuery;
 import murach.data.UserDB;
 
 import java.io.IOException;
@@ -15,47 +16,102 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.UUID;
 
-@WebServlet("/database-gateway")
+@WebServlet({"/database-gateway", "/database-gateway/manage"})
 public class DatabaseGatewayServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        showPage(request, response);
+        if ("/database-gateway/manage".equals(request.getServletPath())) {
+            showManagement(request, response);
+        } else {
+            showQuery(request, response);
+        }
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
+        if ("/database-gateway".equals(request.getServletPath())) {
+            executeQuery(request, response);
+            return;
+        }
+
         HttpSession session = request.getSession(false);
         String token = request.getParameter("token");
-        if (token == null || session == null || !token.equals(session.getAttribute("gatewayToken"))) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+        if (!isAuthenticated(session) || token == null || !token.equals(session.getAttribute("gatewayToken"))) {
+            showError(request, response, HttpServletResponse.SC_FORBIDDEN,
+                    "Your form expired. Sign in again or reload this page before saving changes.");
             return;
         }
 
         String action = request.getParameter("action");
-        String password = System.getenv("GATEWAY_PASSWORD");
-        if ("login".equals(action) && password != null && !password.isBlank()) {
-            String suppliedPassword = request.getParameter("password");
-            if (suppliedPassword == null || !MessageDigest.isEqual(password.getBytes(StandardCharsets.UTF_8),
-                    suppliedPassword.getBytes(StandardCharsets.UTF_8))) {
-                showError(request, response, HttpServletResponse.SC_FORBIDDEN, "Incorrect password.");
-                return;
-            }
-            request.changeSessionId();
-            session.setAttribute("gatewayToken", UUID.randomUUID().toString());
-            session.setAttribute("gatewayAuthenticated", true);
-        } else if (!Boolean.TRUE.equals(session.getAttribute("gatewayAuthenticated"))) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return;
-        } else if ("logout".equals(action)) {
+        if ("logout".equals(action)) {
             session.invalidate();
-        } else if (!saveChange(request, response, action)) {
+            response.sendRedirect(request.getContextPath() + "/database-gateway");
             return;
         }
+        if (saveChange(request, response, action)) {
+            response.sendRedirect(request.getContextPath() + "/database-gateway/manage");
+        }
+    }
 
-        response.sendRedirect(request.getContextPath() + "/database-gateway");
+    private void executeQuery(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String statement = request.getParameter("statement");
+        if (statement != null && statement.length() <= 1000) {
+            request.setAttribute("statement", statement);
+        }
+        String password = System.getenv("GATEWAY_PASSWORD");
+        HttpSession session = request.getSession(false);
+        if (password == null || password.isBlank()) {
+            request.setAttribute("message", "The gateway is disabled. Set GATEWAY_PASSWORD on the server.");
+        } else if (!isAuthenticated(session) && !authenticate(request, password)) {
+            request.setAttribute("passwordRequired", true);
+            if (request.getParameter("password") != null) {
+                request.setAttribute("message", "Incorrect gateway password. Please try again.");
+            }
+        } else {
+            try {
+                request.setAttribute("rows", SubscriberQuery.execute(statement));
+                request.setAttribute("querySucceeded", true);
+            } catch (IllegalArgumentException failure) {
+                request.setAttribute("message", failure.getMessage());
+            } catch (PersistenceException failure) {
+                log("Could not run the subscriber query", failure);
+                response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                request.setAttribute("message", "Could not query the database. Please try again later.");
+            }
+        }
+        showQuery(request, response);
+    }
+
+    private boolean authenticate(HttpServletRequest request, String password) {
+        String supplied = request.getParameter("password");
+        if (supplied == null || !MessageDigest.isEqual(password.getBytes(StandardCharsets.UTF_8),
+                supplied.getBytes(StandardCharsets.UTF_8))) {
+            return false;
+        }
+
+        HttpSession session = request.getSession();
+        request.changeSessionId();
+        session.setAttribute("gatewayToken", UUID.randomUUID().toString());
+        session.setAttribute("gatewayAuthenticated", true);
+        return true;
+    }
+
+    private boolean isAuthenticated(HttpSession session) {
+        return session != null && Boolean.TRUE.equals(session.getAttribute("gatewayAuthenticated"));
+    }
+
+    private void showQuery(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.setHeader("Cache-Control", "no-store");
+        if (request.getAttribute("statement") == null) {
+            request.setAttribute("statement", SubscriberQuery.DEFAULT_STATEMENT);
+        }
+        request.setAttribute("authenticated", isAuthenticated(request.getSession(false)));
+        request.getRequestDispatcher("/WEB-INF/email/query.jsp").forward(request, response);
     }
 
     private boolean saveChange(HttpServletRequest request, HttpServletResponse response, String action)
@@ -103,29 +159,19 @@ public class DatabaseGatewayServlet extends HttpServlet {
             throws ServletException, IOException {
         response.setStatus(status);
         request.setAttribute("message", message);
-        showPage(request, response);
+        showManagement(request, response);
     }
 
-    private void showPage(HttpServletRequest request, HttpServletResponse response)
+    private void showManagement(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         response.setHeader("Cache-Control", "no-store");
-        String password = System.getenv("GATEWAY_PASSWORD");
-        boolean enabled = password != null && !password.isBlank();
-        request.setAttribute("gatewayEnabled", enabled);
-
-        if (enabled) {
-            HttpSession session = request.getSession();
-            if (session.getAttribute("gatewayToken") == null) {
-                session.setAttribute("gatewayToken", UUID.randomUUID().toString());
-            }
-            if (Boolean.TRUE.equals(session.getAttribute("gatewayAuthenticated"))) {
-                try {
-                    request.setAttribute("subscribers", UserDB.selectUsers());
-                } catch (PersistenceException failure) {
-                    log("Could not load the email list", failure);
-                    response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
-                    request.setAttribute("message", "The database is temporarily unavailable.");
-                }
+        if (isAuthenticated(request.getSession(false))) {
+            try {
+                request.setAttribute("subscribers", UserDB.selectUsers());
+            } catch (PersistenceException failure) {
+                log("Could not load the email list", failure);
+                response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                request.setAttribute("message", "The database is temporarily unavailable.");
             }
         }
         request.getRequestDispatcher("/WEB-INF/email/gateway.jsp").forward(request, response);

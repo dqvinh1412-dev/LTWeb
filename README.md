@@ -1,6 +1,6 @@
 # Chương 13 — Email List với JPA
 
-Trang chính có biểu mẫu **Join our email list**. Ứng dụng lưu email, họ và tên vào PostgreSQL qua Jakarta Persistence và Hibernate. **Database Gateway** dùng mật khẩu quản trị để xem, sửa và xóa bản ghi. Bài Survey nằm ở `/survey-form.jsp`.
+Trang chính có biểu mẫu **Join our email list**. Ứng dụng lưu email, họ và tên vào PostgreSQL qua Jakarta Persistence và Hibernate. **Database Gateway** hiển thị kết quả truy vấn JPQL. Lần đầu bấm **Execute**, nhập mật khẩu quản trị rồi bấm **Execute** lần nữa. Sau khi đăng nhập, **Manage subscribers** cho phép sửa và xóa bản ghi. Bài Survey nằm ở `/survey-form.jsp`.
 
 ## Chạy trên máy
 
@@ -16,7 +16,7 @@ Trang chính có biểu mẫu **Join our email list**. Ứng dụng lưu email, 
    ```
 
 3. Chạy file `target/ltweb-project-1.0-SNAPSHOT.war` trên Tomcat 10.1 với JDK 21 trở lên. Nếu triển khai thành `ROOT.war`, mở [localhost:8080](http://localhost:8080/).
-4. Nhập thông tin mẫu, bấm **Join Now**, rồi thử gửi lại cùng địa chỉ email. Đăng nhập **Database Gateway** để xem, sửa hoặc xóa bản ghi mẫu.
+4. Nhập thông tin mẫu, bấm **Join Now**, rồi thử gửi lại cùng địa chỉ email. Trong **Database Gateway**, chạy `SELECT u FROM User u` để xem tối đa 100 người đăng ký. Có thể thêm một điều kiện `WHERE` dùng `=` hoặc `LIKE` và một mệnh đề `ORDER BY` trên `email`, `firstName` hoặc `lastName`.
 
 Hibernate tạo bảng `email_list_users` ở lần đầu ứng dụng kết nối. Khóa duy nhất trên email loại bỏ bản ghi trùng. `UserDB` dùng JPQL để đọc dữ liệu và transaction JPA để thực hiện thao tác ghi.
 

@@ -1,33 +1,24 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:url var="gatewayUrl" value="/database-gateway" />
+<c:url var="gatewayUrl" value="/database-gateway/manage" />
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Database Gateway</title>
+    <title>Manage subscribers</title>
     <link rel="stylesheet" href="<c:url value='/email.css' />">
 </head>
 <body>
 <main class="gateway">
-    <h1>Database Gateway</h1>
+    <h1>Manage subscribers</h1>
     <c:if test="${not empty message}">
         <p class="message" role="alert"><c:out value="${message}" /></p>
     </c:if>
 
     <c:choose>
-        <c:when test="${not gatewayEnabled}">
-            <p>The database gateway is disabled. Set <code>GATEWAY_PASSWORD</code> on the server to enable it.</p>
-        </c:when>
         <c:when test="${not sessionScope.gatewayAuthenticated}">
-            <form action="${gatewayUrl}" method="post">
-                <input type="hidden" name="token" value="${sessionScope.gatewayToken}">
-                <input type="hidden" name="action" value="login">
-                <label for="password">Gateway password</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
-                <button type="submit">Sign in</button>
-            </form>
+            <p>Enter the gateway password when you execute a query to sign in.</p>
         </c:when>
         <c:otherwise>
             <c:choose>
@@ -76,7 +67,7 @@
         </c:otherwise>
     </c:choose>
 
-    <p><a href="<c:url value='/' />">Back to the email list</a></p>
+    <p><a href="<c:url value='/database-gateway' />">Return to the Database Gateway</a></p>
 </main>
 </body>
 </html>
