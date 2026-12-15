@@ -37,6 +37,18 @@ public class DatabaseGatewayServlet extends HttpServlet {
             return;
         }
 
+        String action = request.getParameter("action");
+        if ("login".equals(action)) {
+            String password = System.getenv("GATEWAY_PASSWORD");
+            if (password != null && !password.isBlank() && authenticate(request, password)) {
+                response.sendRedirect(request.getContextPath() + "/database-gateway/manage");
+            } else {
+                showError(request, response, HttpServletResponse.SC_FORBIDDEN,
+                        "Incorrect gateway password. Please try again.");
+            }
+            return;
+        }
+
         HttpSession session = request.getSession(false);
         String token = request.getParameter("token");
         if (!isAuthenticated(session) || token == null || !token.equals(session.getAttribute("gatewayToken"))) {
@@ -45,7 +57,6 @@ public class DatabaseGatewayServlet extends HttpServlet {
             return;
         }
 
-        String action = request.getParameter("action");
         if ("logout".equals(action)) {
             session.invalidate();
             response.sendRedirect(request.getContextPath() + "/database-gateway");
@@ -62,26 +73,15 @@ public class DatabaseGatewayServlet extends HttpServlet {
         if (statement != null && statement.length() <= 1000) {
             request.setAttribute("statement", statement);
         }
-        String password = System.getenv("GATEWAY_PASSWORD");
-        HttpSession session = request.getSession(false);
-        if (password == null || password.isBlank()) {
-            request.setAttribute("message", "The gateway is disabled. Set GATEWAY_PASSWORD on the server.");
-        } else if (!isAuthenticated(session) && !authenticate(request, password)) {
-            request.setAttribute("passwordRequired", true);
-            if (request.getParameter("password") != null) {
-                request.setAttribute("message", "Incorrect gateway password. Please try again.");
-            }
-        } else {
-            try {
-                request.setAttribute("rows", SubscriberQuery.execute(statement));
-                request.setAttribute("querySucceeded", true);
-            } catch (IllegalArgumentException failure) {
-                request.setAttribute("message", failure.getMessage());
-            } catch (PersistenceException failure) {
-                log("Could not run the subscriber query", failure);
-                response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
-                request.setAttribute("message", "Could not query the database. Please try again later.");
-            }
+        try {
+            request.setAttribute("rows", SubscriberQuery.execute(statement));
+            request.setAttribute("querySucceeded", true);
+        } catch (IllegalArgumentException failure) {
+            request.setAttribute("message", failure.getMessage());
+        } catch (PersistenceException failure) {
+            log("Could not run the demo subscriber query", failure);
+            response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            request.setAttribute("message", "Could not query the database. Please try again later.");
         }
         showQuery(request, response);
     }
@@ -165,6 +165,8 @@ public class DatabaseGatewayServlet extends HttpServlet {
     private void showManagement(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         response.setHeader("Cache-Control", "no-store");
+        String password = System.getenv("GATEWAY_PASSWORD");
+        request.setAttribute("managementEnabled", password != null && !password.isBlank());
         if (isAuthenticated(request.getSession(false))) {
             try {
                 request.setAttribute("subscribers", UserDB.selectUsers());

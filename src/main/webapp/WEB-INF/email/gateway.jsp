@@ -17,8 +17,16 @@
     </c:if>
 
     <c:choose>
+        <c:when test="${not managementEnabled}">
+            <p>Subscriber management is disabled.</p>
+        </c:when>
         <c:when test="${not sessionScope.gatewayAuthenticated}">
-            <p>Enter the gateway password when you execute a query to sign in.</p>
+            <form action="${gatewayUrl}" method="post">
+                <input type="hidden" name="action" value="login">
+                <label for="password">Gateway password:</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+                <button type="submit">Sign in</button>
+            </form>
         </c:when>
         <c:otherwise>
             <c:choose>

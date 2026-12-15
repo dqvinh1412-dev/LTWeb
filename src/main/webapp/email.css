@@ -46,33 +46,6 @@ input, button {
     max-width: 60rem;
 }
 
-.query-gateway {
-    max-width: 30rem;
-}
-
-.query-form label,
-.query-form textarea,
-.query-form input {
-    display: block;
-    margin-bottom: 0.5rem;
-}
-
-.query-form label {
-    font-weight: normal;
-}
-
-.query-form textarea {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 4.5rem;
-    padding: 0.25rem;
-    resize: vertical;
-}
-
-.manage-link {
-    margin-left: 1rem;
-}
-
 .table-scroll {
     overflow-x: auto;
     margin-bottom: 1rem;
@@ -87,18 +60,4 @@ th, td {
     padding: 0.4rem;
     text-align: left;
     white-space: nowrap;
-}
-
-.query-results {
-    width: 100%;
-}
-
-.query-results th,
-.query-results td {
-    border: 1px solid #555;
-    padding: 0.35rem 0.7rem;
-}
-
-.query-results th {
-    background: #f1f1f1;
 }

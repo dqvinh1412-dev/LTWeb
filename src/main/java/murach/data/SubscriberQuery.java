@@ -2,7 +2,7 @@ package murach.data;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
-import murach.business.User;
+import murach.business.DemoSubscriber;
 
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +24,7 @@ public final class SubscriberQuery {
     private SubscriberQuery() {
     }
 
-    public static List<User> execute(String statement) {
+    public static List<DemoSubscriber> execute(String statement) {
         if (statement == null || statement.length() > 1000) {
             throw invalidStatement();
         }
@@ -33,17 +33,17 @@ public final class SubscriberQuery {
             throw invalidStatement();
         }
 
-        String jpql = DEFAULT_STATEMENT;
+        String jpql = "SELECT u FROM DemoSubscriber u";
         if (match.group("filter") != null) {
             String operator = "=".equals(match.group("operator")) ? "=" : "LIKE";
             jpql += " WHERE u." + fieldName(match.group("filter")) + " " + operator + " :value";
         }
-        String sort = match.group("sort") == null ? "userId" : fieldName(match.group("sort"));
+        String sort = match.group("sort") == null ? "email" : fieldName(match.group("sort"));
         String direction = "desc".equalsIgnoreCase(match.group("direction")) ? "DESC" : "ASC";
         jpql += " ORDER BY u." + sort + " " + direction;
 
         try (EntityManager em = DBUtil.createEntityManager()) {
-            TypedQuery<User> query = em.createQuery(jpql, User.class).setMaxResults(MAX_ROWS);
+            TypedQuery<DemoSubscriber> query = em.createQuery(jpql, DemoSubscriber.class).setMaxResults(MAX_ROWS);
             if (match.group("filter") != null) {
                 query.setParameter("value", match.group("value").replace("''", "'"));
             }

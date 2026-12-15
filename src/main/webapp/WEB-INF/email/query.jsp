@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>The Database Gateway</title>
-    <link rel="stylesheet" href="<c:url value='/email.css' />">
+    <link rel="stylesheet" href="<c:url value='/gateway-query.css' />">
 </head>
 <body>
 <main class="query-gateway">
@@ -17,10 +17,6 @@
         <label for="statement">JPQL statement:</label>
         <textarea id="statement" name="statement" rows="4" maxlength="1000" spellcheck="false"
                   required><c:out value="${statement}" /></textarea>
-        <c:if test="${passwordRequired}">
-            <label for="password">Gateway password:</label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required>
-        </c:if>
         <button type="submit">Execute</button>
     </form>
 
