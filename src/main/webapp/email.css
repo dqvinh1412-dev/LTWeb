@@ -13,29 +13,12 @@ h1 {
     font-size: 1.5rem;
 }
 
-.join-form {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 14rem);
-    align-items: center;
-    gap: 0.5rem 1.5rem;
-}
-
 label {
     font-weight: bold;
 }
 
 input, button {
     font: inherit;
-}
-
-.join-form button {
-    justify-self: start;
-    margin-top: 0.6rem;
-    grid-column: 1 / -1;
-}
-
-.gateway-link {
-    margin-top: 1.5rem;
 }
 
 .message {

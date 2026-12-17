@@ -12,7 +12,7 @@
         <p>${message}</p>
     </c:if>
 
-    <form action="emailList" method="post">
+    <form action="<c:url value='/survey-response' />" method="post">
         <input type="hidden" name="action" value="add">
 
         <section>

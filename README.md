@@ -1,6 +1,6 @@
-# Chương 13 — Email List với JPA
+# Bài tập tuần 7 — Email List với JPA
 
-Trang chính có biểu mẫu **Join our email list**. Ứng dụng lưu email, họ và tên vào PostgreSQL qua Jakarta Persistence và Hibernate. **Database Gateway** cho phép khách chạy truy vấn JPQL đọc hai bản ghi mẫu từ bài chương 12 mà không cần mật khẩu. **Manage subscribers** ở `/database-gateway/manage` dùng mật khẩu quản trị để xem, sửa và xóa người đăng ký. Bài Survey nằm ở `/survey-form.jsp`.
+Trang chính có biểu mẫu **Join our email list**. Ứng dụng lưu email, tên và họ vào PostgreSQL qua Jakarta Persistence và Hibernate. Sau khi lưu, trang `/emailList` hiển thị ba giá trị đã nhập và nút **Return** để quay về biểu mẫu. Trang **Database Gateway** ở `/database-gateway` chạy truy vấn JPQL trên hai bản ghi mẫu từ bài chương 12. Trang **Manage subscribers** ở `/database-gateway/manage` dùng mật khẩu quản trị để xem, sửa và xóa người đăng ký. Bài Survey nằm ở `/survey-form.jsp`.
 
 ## Chạy trên máy
 
@@ -16,7 +16,7 @@ Trang chính có biểu mẫu **Join our email list**. Ứng dụng lưu email, 
    ```
 
 3. Chạy file `target/ltweb-project-1.0-SNAPSHOT.war` trên Tomcat 10.1 với JDK 21 trở lên. Nếu triển khai thành `ROOT.war`, mở [localhost:8080](http://localhost:8080/).
-4. Trong **Database Gateway**, chạy `SELECT u FROM User u` để xem hai dòng mẫu `do.vinh@example.com` và `nguyen.viet@example.com`. Có thể thêm một điều kiện `WHERE` dùng `=` hoặc `LIKE` và một mệnh đề `ORDER BY` trên `email`, `firstName` hoặc `lastName`. Để kiểm tra luồng đăng ký, gửi biểu mẫu **Join Now** rồi mở trang **Manage subscribers** để kiểm tra bản ghi vừa lưu.
+4. Nhập email mẫu, **First Name** và **Last Name**, rồi bấm **Join now**. Kiểm tra thông tin ở trang xác nhận và dùng **Return** để nhập địa chỉ khác. Nếu cần kiểm tra truy vấn, mở `/database-gateway` và chạy `SELECT u FROM User u`.
 
 Hibernate tạo bảng `email_list_users` ở lần đầu ứng dụng kết nối. Khóa duy nhất trên email loại bỏ bản ghi trùng. `UserDB` dùng JPQL để đọc dữ liệu và transaction JPA để thực hiện thao tác ghi.
 

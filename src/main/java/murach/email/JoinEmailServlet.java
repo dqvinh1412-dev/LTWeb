@@ -11,7 +11,7 @@ import murach.data.UserDB;
 
 import java.io.IOException;
 
-@WebServlet("/join-email")
+@WebServlet({"/emailList", "/join-email"})
 public class JoinEmailServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -23,6 +23,7 @@ public class JoinEmailServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
+        response.setHeader("Cache-Control", "no-store");
         User user = SubscriptionForm.read(request);
         request.setAttribute("subscription", user);
         String message = SubscriptionForm.validate(user);
@@ -44,7 +45,7 @@ public class JoinEmailServlet extends HttpServlet {
             }
             return;
         }
-        response.sendRedirect(request.getContextPath() + "/joined.jsp");
+        request.getRequestDispatcher("/WEB-INF/email/joined.jsp").forward(request, response);
     }
 
     private void showForm(HttpServletRequest request, HttpServletResponse response, int status, String message)

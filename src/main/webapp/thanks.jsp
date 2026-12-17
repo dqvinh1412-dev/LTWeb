@@ -47,7 +47,7 @@
 
     <p>To complete another survey, click the Return button below.</p>
 
-    <form action="emailList" method="post">
+    <form action="<c:url value='/survey-response' />" method="post">
         <input type="hidden" name="action" value="join">
         <input type="submit" value="Return">
     </form>

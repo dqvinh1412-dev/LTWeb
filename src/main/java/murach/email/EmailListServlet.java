@@ -15,7 +15,7 @@ import java.util.GregorianCalendar;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
-@WebServlet("/emailList")
+@WebServlet("/survey-response")
 public class EmailListServlet extends HttpServlet {
 
     @Override
